@@ -59,7 +59,9 @@ func renderLanes(w io.Writer, cfg config, weeks []time.Time, lanes []repoLane) {
 		fmt.Fprintln(w, monthLabels(weeks[start:end], gutter, cw))
 		for i := range lanes {
 			var b strings.Builder
-			fmt.Fprintf(&b, "  %-*s  ", nameW+len(names[i])-utf8.RuneCountInString(names[i]), names[i])
+			// fmt pads %-*s by runes, so the "…" of a truncated name needs no
+			// byte-length correction; pad explicitly to keep that obvious.
+			b.WriteString("  " + names[i] + strings.Repeat(" ", nameW-utf8.RuneCountInString(names[i])) + "  ")
 			for _, lvl := range levels[i][start:end] {
 				b.WriteString(tile(cfg, lvl, cw))
 			}
